@@ -266,9 +266,9 @@ final class ImportPuzzleViewModelTests: XCTestCase {
 
     /// A printed puzzle with thin 1s and digits next to the thick outer border (issue 66).
     func testPrintedGridPhotoIsReadInFull() async throws {
-        // The CI image's older simulator runtime reads three of these digits differently.
-        try XCTSkipIf(ProcessInfo.processInfo.environment["CI"] != nil, "Vision reads vary by runtime; run locally")
-        try await assertFixture("printed-grid", reads: "530070000600195000098000060800060003400803001700020006060000280000419005000080079")
+        // Vision before iOS 27 reads every digit right but is unsure of three (rings, not wrong digits).
+        let ringsAllowed = ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27
+        try await assertFixture("printed-grid", allowingUnsure: ringsAllowed, reads: "530070000600195000098000060800060003400803001700020006060000280000419005000080079")
     }
 
     /// A dark-theme screenshot: white border on a near-black page, light digits on grey and amber fills, small
@@ -385,7 +385,7 @@ final class ImportPuzzleViewModelTests: XCTestCase {
         XCTAssertGreaterThan(try corner(amber), try center(amber))
     }
 
-    private func assertFixture(_ name: String, reads expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+    private func assertFixture(_ name: String, allowingUnsure: Bool = false, reads expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: "png"))
         let image = try XCTUnwrap(UIImage(contentsOfFile: url.path))
         let start = Date()
@@ -395,7 +395,7 @@ final class ImportPuzzleViewModelTests: XCTestCase {
         print("FIXTURE \(name) read in \(seconds)s: \(read), unsure \(grid.unsure.sorted())")
         XCTAssertEqual(read, expected, file: file, line: line)
         // Every given in a fixture is clear, so none is ringed (issue 103).
-        XCTAssertEqual(grid.unsure, [], file: file, line: line)
+        if !allowingUnsure { XCTAssertEqual(grid.unsure, [], file: file, line: line) }
     }
 
     /// Any pass that saw text but no digit keeps the cell ringed; any digit wins (issue 66).

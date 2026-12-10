@@ -182,15 +182,16 @@ final class PuzzleGraderTests: XCTestCase {
 
     /// Generation to the targets stays inside the 0.4 s mean budget per level (CODESPEC 2.2),
     /// failed tries and the fallback included (fixed seeds; 10 per level, as single runs vary a lot).
-    func testGenerationTimePerLevelStaysInBudget() throws {
-        try XCTSkipIf(ProcessInfo.processInfo.environment["CI"] != nil, "shared CI runners are 2-3x slower; run locally")
+    func testGenerationTimePerLevelStaysInBudget() {
+        // Shared CI runners are 2-3x slower, so CI only catches large slowdowns.
+        let budget = ProcessInfo.processInfo.environment["CI"] == nil ? 0.4 : 2.0
         let service = SudokuGeneratorService()
         for difficulty in Difficulty.allCases {
             let start = Date()
             for seed in UInt64(21)...UInt64(30) { _ = service.generatePuzzle(for: difficulty, seed: seed) }
             let average = Date().timeIntervalSince(start) / 10
             print("generation \(difficulty): \(Int(average * 1000)) ms average")
-            XCTAssertLessThan(average, 0.4, "\(difficulty)")
+            XCTAssertLessThan(average, budget, "\(difficulty)")
         }
     }
 

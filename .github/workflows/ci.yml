@@ -25,10 +25,10 @@ jobs:
         with:
           persist-credentials: false
 
-      # The newest Xcode on the image, so an image update can only move the compiler forward.
+      # The newest release Xcode on the image, so an image update can only move the compiler forward.
       - name: Select Xcode
         run: |
-          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          xcode=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate' | sort -V | tail -1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
 
@@ -43,7 +43,7 @@ jobs:
           echo "SIM_ID=$id" >> "$GITHUB_ENV"
 
       # UI tests are left out: they take about 15 minutes and need a quiet machine. Run them locally.
-      # TEST_RUNNER_CI reaches the tests as CI, which skips the two that depend on the machine.
+      # TEST_RUNNER_CI reaches the tests as CI, which loosens the generation time budget.
       - name: Build and run unit tests
         env:
           TEST_RUNNER_CI: "true"
