@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick an iPhone simulator
+        run: |
+          xcodebuild -version
+          id=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          test -n "$id" && test "$id" != null
+          echo "SIM_ID=$id" >> "$GITHUB_ENV"
+
+      # UI tests are left out: they take about 15 minutes and need a quiet machine. Run them locally.
+      - name: Build and run unit tests
+        run: |
+          xcodebuild -project PureSudoku.xcodeproj -scheme PureSudoku \
+            -destination "id=$SIM_ID" -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            test -only-testing:PureSudokuTests
