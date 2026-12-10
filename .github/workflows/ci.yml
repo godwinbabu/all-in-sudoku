@@ -10,21 +10,36 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   unit-tests:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
+      # The newest Xcode on the image, so an image update can only move the compiler forward.
+      - name: Select Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+
+      # An iPhone on the runtime that matches the selected SDK, so the destination always fits this Xcode.
       - name: Pick an iPhone simulator
         run: |
-          xcodebuild -version
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          runtime="com.apple.CoreSimulator.SimRuntime.iOS-${sdk//./-}"
           id=$(xcrun simctl list devices available -j \
-            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
-          test -n "$id" && test "$id" != null
+            | jq -r --arg rt "$runtime" '[.devices[$rt][]? | select(.name | startswith("iPhone"))][0].udid // empty')
+          if [ -z "$id" ]; then echo "No iPhone simulator for iOS $sdk"; exit 1; fi
           echo "SIM_ID=$id" >> "$GITHUB_ENV"
 
       # UI tests are left out: they take about 15 minutes and need a quiet machine. Run them locally.
