@@ -43,7 +43,10 @@ jobs:
           echo "SIM_ID=$id" >> "$GITHUB_ENV"
 
       # UI tests are left out: they take about 15 minutes and need a quiet machine. Run them locally.
+      # TEST_RUNNER_CI reaches the tests as CI, which skips the two that depend on the machine.
       - name: Build and run unit tests
+        env:
+          TEST_RUNNER_CI: "true"
         run: |
           xcodebuild -project PureSudoku.xcodeproj -scheme PureSudoku \
             -destination "id=$SIM_ID" -parallel-testing-enabled NO \
