@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The 1×9 keypad (CODESPEC 3.2). Each key is its digit (Bricolage 800, 28 pt × Clarity). A finished digit
-/// fades to `ink2` and is disabled, except in Notes mode, where every key stays on. In Notes mode
+/// fades to 25% in both modes and is disabled, except in Notes mode, where every key stays on. In Notes mode
 /// the digits are a little smaller and each shows how many are left (`caption`, `ink2`)
 /// under it; the game also outlines the row. Keys have no backgrounds of their own.
 struct NumberPadView: View {
@@ -24,7 +24,8 @@ struct NumberPadView: View {
                     VStack(spacing: 0) {
                         Text("\(digit)")
                             .font(PSFont.fixed((isNotesMode ? 22 : 28) * type.uiScale, weight: .heavy).monospacedDigit())
-                            .foregroundStyle(isOff ? theme.ink2 : theme.ink)
+                            // ink2 is too close to ink at night to read as "done"; fade it in both modes.
+                            .foregroundStyle(theme.ink.opacity(isDone ? 0.25 : 1))
                             .frame(height: 29)
                         if remaining != nil && isNotesMode {
                             Text(isDone ? " " : "\(left ?? 0)")

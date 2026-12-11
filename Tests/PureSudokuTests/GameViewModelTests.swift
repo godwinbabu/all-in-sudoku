@@ -477,4 +477,51 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.state.cells.first(where: { $0.id == cell.id })?.candidates.contains(4) ?? true)
         XCTAssertFalse(viewModel.canUndo)
     }
+
+    func testRepeatedSameDigitIsOneUndo() {
+        let viewModel = makeViewModel()
+        guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
+
+        viewModel.select(cell: cell)
+        for _ in 0..<10 { viewModel.setDigit(5) }
+        viewModel.undo()
+        XCTAssertNil(viewModel.state.cells.first(where: { $0.id == cell.id })?.value)
+        XCTAssertFalse(viewModel.canUndo)
+    }
+
+    func testRepeatedDigitStillClearsNotesAddedToFilledCell() {
+        let viewModel = makeViewModel()
+        guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
+
+        viewModel.select(cell: cell)
+        viewModel.setDigit(5)
+        viewModel.inputMode.toggle()
+        viewModel.setDigit(3)
+        viewModel.inputMode.toggle()
+        viewModel.setDigit(5)
+        XCTAssertEqual(viewModel.state.cells.first(where: { $0.id == cell.id })?.candidates, [])
+        viewModel.undo()
+        XCTAssertEqual(viewModel.state.cells.first(where: { $0.id == cell.id })?.candidates, [3])
+    }
+
+    func testSameNoteTwiceTogglesOff() {
+        let viewModel = makeViewModel()
+        guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
+
+        viewModel.select(cell: cell)
+        viewModel.inputMode.toggle()
+        viewModel.setDigit(5)
+        viewModel.setDigit(5)
+        XCTAssertFalse(viewModel.state.cells.first(where: { $0.id == cell.id })?.candidates.contains(5) ?? true)
+        XCTAssertTrue(viewModel.canUndo)
+    }
+
+    func testErasingEmptyCellAddsNoUndo() {
+        let viewModel = makeViewModel()
+        guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
+
+        viewModel.select(cell: cell)
+        viewModel.clearSelectedCell()
+        XCTAssertFalse(viewModel.canUndo)
+    }
 }

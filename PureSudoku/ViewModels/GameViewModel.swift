@@ -319,9 +319,10 @@ final class GameViewModel {
 
     func clearSelectedCell() {
         guard let cellID = selectedCellID, let index = state.cells.firstIndex(where: { $0.id == cellID }) else { return }
-        guard !state.cells[index].given, !state.cells[index].isRevealed else { return }
+        // Erasing an empty cell changes nothing, so it adds no Undo step.
+        guard !state.cells[index].given, !state.cells[index].isRevealed, state.cells[index].value != nil || !state.cells[index].candidates.isEmpty else { return }
         recordUndoPoint()
-        
+
         var newState = self.state
         newState.cells[index].value = nil
         newState.cells[index].candidates.removeAll()
@@ -365,7 +366,7 @@ final class GameViewModel {
             endHint()
             updateAutoCheckHighlights()
             checkIfSolved()
-            updateCanUndo()
+            dropUndoPointIfNoChange()
                 scheduleSave()
         case .candidate:
             if newState.cells[index].candidates.contains(digit) {
@@ -739,3 +740,12 @@ final class GameViewModel {
     }
 }
 
+
+extension GameViewModel {
+    /// Drops the Undo step an edit just pushed when no cell changed, so repeating a digit is not
+    /// one more Undo (CODESPEC 6.7). Compares cells only: the clock and hint log are not edits.
+    func dropUndoPointIfNoChange() {
+        if undoStack.last?.cells == state.cells { undoStack.removeLast() }
+        updateCanUndo()
+    }
+}

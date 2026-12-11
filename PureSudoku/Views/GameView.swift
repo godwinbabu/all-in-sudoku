@@ -312,7 +312,7 @@ struct GameView: View {
                     .id(message) // a new result is a new view, so it is announced again
                     .onAppear { UIAccessibility.post(notification: .announcement, argument: message) }
             } else if viewModel.inputMode == .candidate && !viewModel.state.isCompleted {
-                Text("Notes on — digits go in as pencil marks").foregroundStyle(theme.ink3)
+                Text("Notes on — digits go in as pencil marks").foregroundStyle(theme.ink2)
             }
             if viewModel.isStuck {
                 Text("Stuck? Tap Coach to see the patterns on your board.")
@@ -320,7 +320,7 @@ struct GameView: View {
                     .accessibilityIdentifier("stuckNote")
             }
         }
-        .psFont(13)
+        .psFont(17) // readable in bed without glasses
         .multilineTextAlignment(.center)
     }
 
