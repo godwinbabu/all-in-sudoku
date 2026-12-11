@@ -477,4 +477,24 @@ final class GameViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.state.cells.first(where: { $0.id == cell.id })?.candidates.contains(4) ?? true)
         XCTAssertFalse(viewModel.canUndo)
     }
+
+    func testRepeatedSameDigitIsOneUndo() {
+        let viewModel = makeViewModel()
+        guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
+
+        viewModel.select(cell: cell)
+        for _ in 0..<10 { viewModel.setDigit(5) }
+        viewModel.undo()
+        XCTAssertNil(viewModel.state.cells.first(where: { $0.id == cell.id })?.value)
+        XCTAssertFalse(viewModel.canUndo)
+    }
+
+    func testErasingEmptyCellAddsNoUndo() {
+        let viewModel = makeViewModel()
+        guard let cell = viewModel.state.cells.first(where: { !$0.given }) else { return XCTFail("No editable cell") }
+
+        viewModel.select(cell: cell)
+        viewModel.clearSelectedCell()
+        XCTAssertFalse(viewModel.canUndo)
+    }
 }

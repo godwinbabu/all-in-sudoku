@@ -320,12 +320,13 @@ The SwiftUI view is `GameView`. From top to bottom:
 3. Hint slot (170 pt, 10 pt below the board):
    - It is always reserved, so nothing moves.
    - It holds the hint card while a hint is open (Section 6.3.1), or the coach card (Section 6.3.3).
+   - Its messages are 17 pt, so they read without glasses at night. The Notes line is ink2.
    - Otherwise it says "Notes on — digits go in as pencil marks" while Notes mode is on.
    - It warns when two of the same digit share a house, except when mistakes are set to Never.
    - It offers the coach once the player is stuck (Section 6.3.3).
 4. Tool bar and keypad: two glass bars (26 pt corners), 12 pt from the sides and 8 pt apart. The lower bar is 28 pt above the bottom screen edge.
    - Tools (52 pt tall): Undo, Erase, Notes and Hint. Each is a symbol over an 11 pt label. The Notes label reads "Notes on" or "Notes off". VoiceOver reads "Notes" with the value On or Off. The active tool is accent and heavier, with no chip. While a hint is open, the Hint tool reads "Next step" and does what the card's button does.
-   - Keypad (64 pt tall): 1×9, with no key backgrounds. Each key shows its digit (Bricolage 28, 800). A digit with none left turns ink2 and is disabled, except in Notes mode, where every key stays on. In Notes mode the keypad bar gains a 1.5 pt accent outline, the digits shrink to 22 pt, and each key shows how many of its digit are left (11 pt, ink2) under it. Outside Notes mode the counts are hidden. VoiceOver reads "N left" in both modes.
+   - Keypad (64 pt tall): 1×9, with no key backgrounds. Each key shows its digit (Bricolage 28, 800). A digit with none left fades to 25% in both modes. It is disabled, except in Notes mode, where every key stays on. In Notes mode the keypad bar gains a 1.5 pt accent outline, the digits shrink to 22 pt, and each key shows how many of its digit are left (11 pt, ink2) under it. Outside Notes mode the counts are hidden. VoiceOver reads "N left" in both modes.
 
 Other game states:
 - More menu: a custom popover, never a system menu. Its rows are Check cell, Check puzzle, Reveal cell ("Not counted"), Fill all notes, Clear generated notes, Restart puzzle and Hush screen.
@@ -341,7 +342,7 @@ Other game states:
 - Restart puzzle asks first, with a custom confirmation styled like the menu. At night its backdrop is black at 92%, so the board and notes do not show around the card.
 - Paused: a box with "Paused" and Resume replaces the board. The timer stops. The keypad dims to 30% and is disabled, like the tools.
 - Hush: a two-finger tap anywhere, or the More menu, pauses the game and shows pure black.
-  - "Tap anywhere to return" fades out after about 3.5 s.
+  - "Tap anywhere to return" (17 pt, ink2) fades out after about 3.5 s.
   - Any tap returns and resumes.
   - The black fades out over 0.3 s but stops taking taps at once, so the next tap reaches the control under it.
 - Solved:
@@ -736,6 +737,7 @@ Tests:
 - `GameView` has an Undo action.
 - Each user-facing edit pushes a snapshot onto an undo stack: value set or clear, candidate toggle, hint, Reveal Cell, Reveal Puzzle and reset.
 - Applying a hint step is one edit, even when it removes many candidates at once.
+- An edit that changes nothing pushes no snapshot: placing the digit a cell already holds, or erasing an empty cell.
 - Tapping Undo restores the previous state. Repeated taps walk back to the first change.
 - Undo is disabled when there is no history or the game is completed.
 

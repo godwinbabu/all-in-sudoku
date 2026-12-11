@@ -309,8 +309,8 @@ struct BlackoutView: View {
             .ignoresSafeArea()
             .overlay {
                 Text(text)
-                    .psFont(serif ? 30 : 13, weight: serif ? .medium : .regular, design: serif ? .serif : .default)
-                    .foregroundStyle(theme.ink3)
+                    .psFont(serif ? 30 : 17, weight: serif ? .medium : .regular, design: serif ? .serif : .default)
+                    .foregroundStyle(theme.ink2)
                     .opacity(showsText ? 1 : 0)
             }
             .contentShape(Rectangle())

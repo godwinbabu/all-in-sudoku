@@ -319,9 +319,10 @@ final class GameViewModel {
 
     func clearSelectedCell() {
         guard let cellID = selectedCellID, let index = state.cells.firstIndex(where: { $0.id == cellID }) else { return }
-        guard !state.cells[index].given, !state.cells[index].isRevealed else { return }
+        // Erasing an empty cell changes nothing, so it adds no Undo step.
+        guard !state.cells[index].given, !state.cells[index].isRevealed, state.cells[index].value != nil || !state.cells[index].candidates.isEmpty else { return }
         recordUndoPoint()
-        
+
         var newState = self.state
         newState.cells[index].value = nil
         newState.cells[index].candidates.removeAll()
@@ -337,7 +338,8 @@ final class GameViewModel {
 
     func setDigit(_ digit: Int) {
         guard (1...9).contains(digit), let cellID = selectedCellID, let index = state.cells.firstIndex(where: { $0.id == cellID }) else { return }
-        guard !state.cells[index].given, !state.cells[index].isRevealed else { return }
+        // Placing the digit the cell already holds changes nothing, so it adds no Undo step.
+        guard !state.cells[index].given, !state.cells[index].isRevealed, inputMode == .candidate || state.cells[index].value != digit else { return }
         let before = SolverBoard(cells: state.cells)
         let cellIndex = state.cells[index].index
         let removesNote = inputMode == .candidate && state.cells[index].candidates.contains(digit)
