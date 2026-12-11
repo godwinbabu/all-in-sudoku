@@ -338,8 +338,7 @@ final class GameViewModel {
 
     func setDigit(_ digit: Int) {
         guard (1...9).contains(digit), let cellID = selectedCellID, let index = state.cells.firstIndex(where: { $0.id == cellID }) else { return }
-        // Placing the digit the cell already holds changes nothing, so it adds no Undo step.
-        guard !state.cells[index].given, !state.cells[index].isRevealed, inputMode == .candidate || state.cells[index].value != digit else { return }
+        guard !state.cells[index].given, !state.cells[index].isRevealed else { return }
         let before = SolverBoard(cells: state.cells)
         let cellIndex = state.cells[index].index
         let removesNote = inputMode == .candidate && state.cells[index].candidates.contains(digit)
@@ -367,7 +366,7 @@ final class GameViewModel {
             endHint()
             updateAutoCheckHighlights()
             checkIfSolved()
-            updateCanUndo()
+            dropUndoPointIfNoChange()
                 scheduleSave()
         case .candidate:
             if newState.cells[index].candidates.contains(digit) {
@@ -741,3 +740,12 @@ final class GameViewModel {
     }
 }
 
+
+extension GameViewModel {
+    /// Drops the Undo step an edit just pushed when no cell changed, so repeating a digit is not
+    /// one more Undo (CODESPEC 6.7). Compares cells only: the clock and hint log are not edits.
+    func dropUndoPointIfNoChange() {
+        if undoStack.last?.cells == state.cells { undoStack.removeLast() }
+        updateCanUndo()
+    }
+}

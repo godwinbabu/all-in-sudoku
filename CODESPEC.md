@@ -737,7 +737,7 @@ Tests:
 - `GameView` has an Undo action.
 - Each user-facing edit pushes a snapshot onto an undo stack: value set or clear, candidate toggle, hint, Reveal Cell, Reveal Puzzle and reset.
 - Applying a hint step is one edit, even when it removes many candidates at once.
-- An edit that changes nothing pushes no snapshot: placing the digit a cell already holds, or erasing an empty cell.
+- An edit that changes no cell pushes no snapshot: for example placing the digit a cell already holds (when it clears no notes), or erasing an empty cell.
 - Tapping Undo restores the previous state. Repeated taps walk back to the first change.
 - Undo is disabled when there is no history or the game is completed.
 

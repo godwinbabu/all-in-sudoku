@@ -310,7 +310,7 @@ struct BlackoutView: View {
             .overlay {
                 Text(text)
                     .psFont(serif ? 30 : 17, weight: serif ? .medium : .regular, design: serif ? .serif : .default)
-                    .foregroundStyle(theme.ink2)
+                    .foregroundStyle(serif ? theme.ink3 : theme.ink2)
                     .opacity(showsText ? 1 : 0)
             }
             .contentShape(Rectangle())
