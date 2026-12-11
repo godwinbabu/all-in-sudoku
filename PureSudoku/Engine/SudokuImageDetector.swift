@@ -126,8 +126,10 @@ struct SudokuImageDetector {
     static func contentBox(in cgImage: CGImage) -> CGRect? {
         let width = cgImage.width, height = cgImage.height
         guard let pixels = grayPixels(of: cgImage, width: width, height: height) else { return nil }
-        let ring = (0..<width).flatMap { [pixels[$0], pixels[(height - 1) * width + $0]] }
-            + (0..<height).flatMap { [pixels[$0 * width], pixels[$0 * width + width - 1]] }
+        // Two typed halves: as one expression, Xcode 26 gives up type-checking it.
+        let topAndBottom: [UInt8] = (0..<width).flatMap { [pixels[$0], pixels[(height - 1) * width + $0]] }
+        let leftAndRight: [UInt8] = (0..<height).flatMap { [pixels[$0 * width], pixels[$0 * width + width - 1]] }
+        let ring = topAndBottom + leftAndRight
         let page = Int(ring.sorted()[ring.count / 2])
         var rows = [Int](repeating: 0, count: height), cols = [Int](repeating: 0, count: width)
         for row in 0..<height {
