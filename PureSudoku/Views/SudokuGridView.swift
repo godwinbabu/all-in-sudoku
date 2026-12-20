@@ -150,6 +150,23 @@ struct CellState: Equatable {
     func showsSameDigitRing(enabled: Bool) -> Bool {
         enabled && isSameDigit && !isSelected && !isEvidence && !isTarget
     }
+
+    /// Light and Dark mark the selection's row, column and box and a hint's unit with the `focus` tint.
+    /// Light marks the selected digit elsewhere with `same`; Dark uses `focus` there too, because `same`
+    /// barely shows on its near-black board. Night keeps its stepped fills (sel > same > peer), which read
+    /// where hue can't.
+    func fill(_ theme: PSPalette) -> Color {
+        if theme.isNight {
+            if isPattern { return theme.same }
+            if isSelected { return theme.sel }
+            if isSameDigit { return theme.same }
+            if isPeer { return theme.peer }
+            if isUnit { return theme.focus }
+            return .clear
+        }
+        if isSameDigit && !theme.isDark { return theme.same }
+        return isSameDigit || isPattern || isUnit || isSelected || isPeer ? theme.focus : .clear
+    }
 }
 
 struct SudokuCellView: View {
@@ -193,21 +210,7 @@ struct SudokuCellView: View {
             .padding(3)
     }
 
-    /// Light and Dark mark the selection's row, column and box and a hint's unit with the `focus` tint,
-    /// and the selected digit elsewhere with `same`. Night keeps its stepped
-    /// fills (sel > same > peer), which read where hue can't.
-    private var fill: Color {
-        if theme.isNight {
-            if state.isPattern { return theme.same }
-            if state.isSelected { return theme.sel }
-            if state.isSameDigit { return theme.same }
-            if state.isPeer { return theme.peer }
-            if state.isUnit { return theme.focus }
-            return .clear
-        }
-        if state.isSameDigit { return theme.same }
-        return state.isPattern || state.isUnit || state.isSelected || state.isPeer ? theme.focus : .clear
-    }
+    private var fill: Color { state.fill(theme) }
 
     @ViewBuilder
     private var content: some View {

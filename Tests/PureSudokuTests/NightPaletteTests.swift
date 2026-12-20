@@ -568,3 +568,20 @@ extension NightPaletteTests {
         }
     }
 }
+
+extension NightPaletteTests {
+    /// Dark fills the same digit with the row/column/box tint; `same` barely showed there. Light keeps `same`.
+    func testSameDigitFill() {
+        var state = CellState()
+        state.isSameDigit = true
+        let dark = PSPalette.dark(clarity: .standard)
+        let day = PSPalette.day(clarity: .standard)
+        let night = PSPalette.night(glow: 40, warmth: 50, clarity: .standard)
+        XCTAssertEqual(state.fill(dark), dark.focus)
+        XCTAssertEqual(state.fill(day), day.same)
+        XCTAssertEqual(state.fill(night), night.same)
+        XCTAssertEqual(CellState().fill(dark), .clear)
+        state.isPeer = true
+        XCTAssertEqual(state.fill(day), day.same, "Light: same digit wins over the peer tint")
+    }
+}
