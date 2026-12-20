@@ -581,5 +581,7 @@ extension NightPaletteTests {
         XCTAssertEqual(state.fill(day), day.same)
         XCTAssertEqual(state.fill(night), night.same)
         XCTAssertEqual(CellState().fill(dark), .clear)
+        state.isPeer = true
+        XCTAssertEqual(state.fill(day), day.same, "Light: same digit wins over the peer tint")
     }
 }

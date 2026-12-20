@@ -929,7 +929,7 @@ The app computes the Night palette from glow, warmth and Clarity. Never hard-cod
 Every state shows by shape or weight, not by hue alone, in Day and at Night:
 
 - Selection: a filled background plus a heavier outline.
-- Same digit: the same fill and weight 800. At Night, also a thinner, inset ring (Section 7.3).
+- Same digit: a fill and weight 800. At Night, also a thinner, inset ring (Section 7.3).
 - Error: an underline bar plus the err colour.
 - Hint roles: rings for evidence and targets, strike-through for eliminations.
 - Import: the app rings unsure cells and underlines conflicts. Each legend line has a matching ring or underline swatch (Section 3.4).
@@ -952,7 +952,7 @@ Cell states:
 - Entered: accent, Bricolage 500.
 - Digit size is 0.62 × the cell × Clarity (Section 7.2). The weight gap keeps givens and entries apart at night, where ink and accent are close in colour.
 - Selected: a 2 pt solid accent ring, inset 3 pt, radius 9.
-  - In Light and Dark, the selected cell and its peers (row, column, box) get the focus tint. The same digit elsewhere gets the same fill and goes to weight 800. Matching notes do too.
+  - In Light and Dark, the selected cell and its peers (row, column, box) get the focus tint. The same digit elsewhere goes to weight 800 and gets a fill: `same` in Light, the focus tint in Dark (`same` barely shows on the Dark board). Matching notes do too.
   - Night keeps stepped fills (sel, peer, same). The same digit also gets a 1.5 pt accent ring, inset 3 pt with radius 4. It shows by shape, so it never reads as the selection ring.
   - The same-digit ring is skipped on the selected cell and on hint evidence and target cells. Priority: selection ring, then hint rings, then same-digit ring.
   - The ring applies wherever the board is drawn: game, practice and import review.
