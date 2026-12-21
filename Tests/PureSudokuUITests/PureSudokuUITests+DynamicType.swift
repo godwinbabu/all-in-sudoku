@@ -54,7 +54,7 @@ extension PureSudokuUITests {
 
         app.buttons["tab_journal"].tap()
         XCTAssertTrue(element("journalView", in: app).waitForExistence(timeout: 2))
-        for id in ["mistakes_onCheck", "notation_grid"].map({ "journal_" + $0 }) + ["journal_showBuildNumber", "journal_licences"] {
+        for id in ["mistakes_onCheck", "notation_grid", "showBuildNumber", "privacy", "licences"].map({ "journal_" + $0 }) {
             assertReachable(element(id, in: app), id, in: app)
         }
         attachScreenshot(app, "journal-lower", size: "ax5")
