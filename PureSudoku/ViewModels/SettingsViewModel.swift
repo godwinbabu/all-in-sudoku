@@ -111,4 +111,7 @@ final class SettingsViewModel {
     }
 
     static let appVersionLine = versionLine(Bundle.main.infoDictionary)
+
+    /// The page in `docs/privacy.html`. Journal links to it, because App Store guideline 5.1.1 asks for the policy inside the app.
+    nonisolated static let privacyPolicyURL = URL(string: "https://godwinbabu.github.io/all-in-sudoku/privacy.html")!
 }

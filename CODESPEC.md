@@ -411,6 +411,7 @@ The SwiftUI view is `JournalView`. It has the header line "Nothing here leaves t
   - Show build number.
 - About:
   - "Everything stays on this iPhone (iPad on an iPad). No account, no network, no analytics. Silent by design — no sounds or vibration unless you turn them on."
+  - Privacy policy opens the public policy page (`docs/privacy.html` on GitHub Pages) in the player's browser. It opens only on a tap. The app itself still makes no network call.
   - Licences pushes `LicencesView`. It shows the SIL Open Font License text of Bricolage Grotesque and DM Sans, read from Resources/Fonts.
   - One selectable line, for example "Version 1.0 (412) · 5e4a202". It holds the marketing version, the build number and the short commit SHA.
     - The build number is the commit count. The "Stamp build number" build phase writes it into the built Info.plist.
@@ -429,6 +430,7 @@ Tests:
   - A changed setting (for example `showTimer`, `appearance` or `glow`) persists and reloads.
   - Settings files from older versions (theme, `bedtimeMode`, `sleepBrightness`, display profiles, `autoCheckMistakes`, `autoRemoveCandidates`) load and map to the current fields (Section 7.1).
   - `cellNameStyle` migrates to notation. `askBeforeHintResult` is ignored and not written back.
+  - The privacy policy link is an https address that ends in the page's file name, and that page is in `docs/`.
   - Notation strings in both modes, including "an 8".
   - Journal stats:
     - Typical is the median of unassisted times.
@@ -439,6 +441,7 @@ Tests:
 - UI:
   - Journal, Show timer off: a game shows no timer. With Show timer on, it shows one.
   - Journal, Licences: the OFL text shows. Back returns.
+  - Journal, Privacy policy: the row can be reached, also at the largest text size.
 
 ### 3.4 Import (Bring Your Own Sudoku)
 
@@ -1039,7 +1042,7 @@ Failed saves:
 
 - The app tracks a failed save per file (each level's game, stats, settings, learning, imports, pending solves).
 - An entry clears only when a later save to that same file works.
-- While any entry is left, Home shows a calm notice in the same box, with no button: "Some progress could not be saved. PureSudoku will keep trying."
+- While any entry is left, Home shows a calm notice in the same box, with no button: "Some progress could not be saved. All In Sudoku will keep trying."
 - Load errors stay with the reset notice.
 
 Solve handoff. A solve reaches the stats through a handoff that a failed save or a relaunch can retry. It cannot lose a solve or count it twice.

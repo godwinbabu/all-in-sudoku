@@ -616,7 +616,7 @@ final class AppController {
 
     /// The Home notice while any save is failing (CODESPEC 8). Saves retry on the next save to that file.
     var saveFailureNotice: String? {
-        failedSaves.isEmpty ? nil : "Some progress could not be saved. PureSudoku will keep trying."
+        failedSaves.isEmpty ? nil : "Some progress could not be saved. All In Sudoku will keep trying."
     }
 
     private func persist(state: GameState, for difficulty: Difficulty) {

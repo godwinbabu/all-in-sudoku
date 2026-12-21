@@ -45,6 +45,19 @@ final class AppBundleTests: XCTestCase {
         XCTAssertEqual(SettingsViewModel.versionLine(nil), "Version unknown (unknown) · unknown")
     }
 
+    /// App Store guideline 5.1.1: the app links to its privacy policy. The page it opens is the one in `docs/`.
+    func testPrivacyPolicyLinkPointsAtThePublishedPage() throws {
+        let url = SettingsViewModel.privacyPolicyURL
+        XCTAssertEqual(url.scheme, "https")
+        XCTAssertEqual(url.lastPathComponent, "privacy.html")
+        let docs = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs")
+        // The checkout is only reachable from the simulator, not from a device.
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: docs.path), "docs not reachable")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: docs.appendingPathComponent(url.lastPathComponent).path))
+    }
+
     /// The source plist must read the build settings, or `agvtool next-version` would not change the upload.
     func testInfoPlistReadsVersionBuildSettings() throws {
         let plist = URL(fileURLWithPath: #filePath)

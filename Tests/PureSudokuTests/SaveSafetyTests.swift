@@ -58,7 +58,7 @@ final class SaveSafetyTests: XCTestCase {
         XCTAssertNil(controller.saveFailureNotice)
         try block("settings.json")
         controller.updateSettings { $0.showTimer.toggle() }
-        XCTAssertEqual(controller.saveFailureNotice, "Some progress could not be saved. PureSudoku will keep trying.")
+        XCTAssertEqual(controller.saveFailureNotice, "Some progress could not be saved. All In Sudoku will keep trying.")
         try unblock("settings.json")
         controller.updateSettings { $0.showTimer.toggle() }
         XCTAssertNil(controller.saveFailureNotice)

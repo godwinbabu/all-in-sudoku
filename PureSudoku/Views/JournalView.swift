@@ -256,7 +256,7 @@ struct JournalView: View {
         .psCard(theme, radius: 26)
     }
 
-    /// The privacy promise, the font licences and the version.
+    /// The privacy promise, the privacy policy, the font licences and the version.
     private var about: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Everything stays on this \(ScreenLayout.deviceName). No account, no network, no analytics. "
@@ -265,6 +265,22 @@ struct JournalView: View {
                 .foregroundStyle(theme.ink2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(16)
+            // Opens in the browser, only on a tap. The app itself makes no network call.
+            Link(destination: SettingsViewModel.privacyPolicyURL) {
+                HStack {
+                    Text("Privacy policy").psFont(16, weight: .semibold).foregroundStyle(theme.ink)
+                    Spacer()
+                    Image(systemName: "arrow.up.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(theme.ink2)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 16)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
+                .overlay(alignment: .top) { theme.line.frame(height: 1) }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens in your browser")
+            .accessibilityIdentifier("journal_privacy")
             NavigationLink { LicencesView() } label: {
                 HStack {
                     Text("Licences").psFont(16, weight: .semibold).foregroundStyle(theme.ink)
